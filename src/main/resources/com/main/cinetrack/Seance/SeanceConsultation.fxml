@@ -40,7 +40,6 @@
             <TableColumn fx:id="colloneDate" prefWidth="95.0" text="date"/>
             <TableColumn fx:id="colloneHeure" prefWidth="65.0" text="heure"/>
             <TableColumn fx:id="colloneVersion" prefWidth="95.0" text="version"/>
-            <TableColumn fx:id="colloneVersion" prefWidth="95.0" text="version"/>
             <TableColumn fx:id="collonePlaces" prefWidth="110.0" text="places disponibles"/>
             <TableColumn fx:id="colloneAction" prefWidth="190.0" text="actions"/>
         </columns>
