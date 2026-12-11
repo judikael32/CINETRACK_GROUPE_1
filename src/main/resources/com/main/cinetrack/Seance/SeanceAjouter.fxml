@@ -48,8 +48,12 @@
                         <ChoiceBox fx:id="Salle" styleClass="form-champ" maxWidth="Infinity"/>
                     </VBox>
 
-                    <!-- Ligne 2 : places -->
-                    <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="2">
+                    <!-- Ligne 2 : version linguistique / places -->
+                    <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                        <Label text="Version linguistique" styleClass="form-label"/>
+                        <ChoiceBox fx:id="versionLangue" styleClass="form-champ" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                         <Label text="Places disponibles" styleClass="form-label"/>
                         <TextField fx:id="nb_place_disponible" promptText="Ex : 42"
                                    styleClass="form-champ" maxWidth="Infinity"/>

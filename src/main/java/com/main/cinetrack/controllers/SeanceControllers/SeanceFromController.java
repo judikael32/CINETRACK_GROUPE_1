@@ -5,6 +5,7 @@ import com.main.cinetrack.exception.DaoException;
 import com.main.cinetrack.exception.FilmIntrouvableException;
 import com.main.cinetrack.exception.SalleIntrouvableException;
 import com.main.cinetrack.exception.SalleOccupeeException;
+import com.main.cinetrack.enums.VersionLangue;
 import com.main.cinetrack.exception.SeanceInvalideException;
 import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Film;
@@ -43,6 +44,7 @@ public class SeanceFromController {
     @FXML private Label titreForm;
     @FXML private ChoiceBox<Film> Film;
     @FXML private ChoiceBox<Salle> Salle;
+    @FXML private ChoiceBox<VersionLangue> versionLangue;
     @FXML private DatePicker Date;
     @FXML private TextField Heure;
     @FXML private TextField nb_place_disponible;
@@ -64,6 +66,7 @@ public class SeanceFromController {
 
         configurerAffichageChoix();
         chargerFilmsEtSalles();
+        chargerVersions();
 
         if (seanceAModifier != null) {
             preRemplir(seanceAModifier);
@@ -111,6 +114,14 @@ public class SeanceFromController {
         }
     }
 
+    /** Remplit la liste des versions linguistiques et choisit VF par défaut. */
+    private void chargerVersions() {
+        if (versionLangue != null) {
+            versionLangue.getItems().setAll(VersionLangue.values());
+            versionLangue.setValue(VersionLangue.VF);
+        }
+    }
+
     private void chargerFilmsEtSalles() {
         if (Film != null) {
             try {
@@ -141,6 +152,9 @@ public class SeanceFromController {
         Date.setValue(s.getDateSeance());
         Heure.setText(s.getHeure() != null ? s.getHeure().toString() : "");
         nb_place_disponible.setText(String.valueOf(s.getPlacesDispo()));
+        if (versionLangue != null) {
+            versionLangue.setValue(s.getVersionLangue() != null ? s.getVersionLangue() : VersionLangue.VF);
+        }
         // On retrouve le film et la salle de la liste par leur nom
         for (Film f : Film.getItems()) {
             if (s.getFilm() != null && f.getTitre().equals(s.getFilm().getTitre())) Film.setValue(f);
@@ -155,6 +169,7 @@ public class SeanceFromController {
         Film filmChoisi = (Film != null) ? Film.getValue() : null;
         Salle salleChoisie = (Salle != null) ? Salle.getValue() : null;
         LocalDate dateChoisie = (Date != null) ? Date.getValue() : null;
+        VersionLangue versionChoisie = (versionLangue != null) ? versionLangue.getValue() : null;
         String heureTxt = (Heure != null && Heure.getText() != null) ? Heure.getText().trim() : "";
         String placesTxt = (nb_place_disponible != null && nb_place_disponible.getText() != null)
                 ? nb_place_disponible.getText().trim()
@@ -162,6 +177,11 @@ public class SeanceFromController {
 
         if (filmChoisi == null || salleChoisie == null || dateChoisie == null || heureTxt.isEmpty()) {
             new Alert(Alert.AlertType.WARNING, "Veuillez renseigner le film, la salle, la date et l'heure.").showAndWait();
+            return;
+        }
+
+        if (versionChoisie == null) {
+            new Alert(Alert.AlertType.WARNING, "Veuillez choisir la version linguistique (VF, VO ou VOSTFR).").showAndWait();
             return;
         }
 
@@ -189,13 +209,15 @@ public class SeanceFromController {
 
         try {
             if (seanceAModifier == null) {
-                seanceService.ajouterSeance(new Seance(filmChoisi, salleChoisie, dateChoisie, heureChoisie, places));
+                seanceService.ajouterSeance(new Seance(filmChoisi, salleChoisie, dateChoisie, heureChoisie,
+                        places, versionChoisie));
             } else {
                 seanceAModifier.setFilm(filmChoisi);
                 seanceAModifier.setSalle(salleChoisie);
                 seanceAModifier.setDateSeance(dateChoisie);
                 seanceAModifier.setHeure(heureChoisie);
                 seanceAModifier.setPlacesDispo(places);
+                seanceAModifier.setVersionLangue(versionChoisie);
                 seanceService.modifierSeance(seanceAModifier); // voir remarque ci-dessous
             }
         } catch (SeanceInvalideException | SalleOccupeeException

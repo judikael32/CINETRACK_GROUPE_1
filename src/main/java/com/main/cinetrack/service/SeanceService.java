@@ -155,6 +155,9 @@ public class SeanceService {
         if (s.getPlacesDispo() < 0) {
             throw new SeanceInvalideException("Le nombre de places ne peut pas être négatif.");
         }
+        if (s.getVersionLangue() == null) {
+            throw new SeanceInvalideException("La version linguistique est obligatoire (VF, VO ou VOSTFR).");
+        }
     }
 
     /** Rien à nettoyer : la date et l'heure sont déjà typées. */

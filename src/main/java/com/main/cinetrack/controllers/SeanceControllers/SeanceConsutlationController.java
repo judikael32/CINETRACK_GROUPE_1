@@ -47,6 +47,9 @@ public class SeanceConsutlationController {
     private TableColumn<Seance, String> colloneHeure;
 
     @FXML
+    private TableColumn<Seance, String> colloneVersion;
+
+    @FXML
     private TableColumn<Seance, Integer> collonePlaces;
 
     @FXML
@@ -91,6 +94,12 @@ public class SeanceConsutlationController {
             Seance s = cell.getValue();
             String nom = (s.getSalle() != null) ? s.getSalle().getNom() : null;
             return new SimpleStringProperty(nom != null ? nom : "");
+        });
+
+        colloneVersion.setCellValueFactory(cell -> {
+            Seance s = cell.getValue();
+            String version = (s.getVersionLangue() != null) ? s.getVersionLangue().name() : "";
+            return new SimpleStringProperty(version);
         });
 
         colloneDate.setCellValueFactory(new PropertyValueFactory<>("dateSeance"));

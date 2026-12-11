@@ -1,5 +1,7 @@
 package com.main.cinetrack.model;
 
+import com.main.cinetrack.enums.VersionLangue;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -11,26 +13,41 @@ public class Seance {
     private LocalDate dateSeance;
     private LocalTime heure;
     private int placesDispo;
+    private VersionLangue versionLangue = VersionLangue.VF; // VF, VO ou VOSTFR
     // 1. Constructeur vide
     public Seance() {}//pour créer un objet vierge
 
     // 2. Constructeur complet (avec ID). Utilisé pour la lecture (SELECT)
     public Seance(int idSeance, Salle salle, Film film,  LocalDate dateSeance, LocalTime heure, int placesDispo) {
+        this(idSeance, salle, film, dateSeance, heure, placesDispo, VersionLangue.VF);
+    }//donc  c'est pour voir les seances deja existantes dans la base de données
+
+    // 2 bis. Même constructeur, avec la version linguistique
+    public Seance(int idSeance, Salle salle, Film film, LocalDate dateSeance, LocalTime heure,
+                  int placesDispo, VersionLangue versionLangue) {
         this.idSeance = idSeance;
         this.film = film;
         this.salle = salle;
         this.dateSeance = dateSeance;
         this.heure = heure;
         this.placesDispo = placesDispo;
-    }//donc  c'est pour voir les seances deja existantes dans la base de données
+        this.versionLangue = (versionLangue != null) ? versionLangue : VersionLangue.VF;
+    }
 
     // 3. Constructeur sans ID - utilisé pour l'insertion (INSERT) [2]
     public Seance(Film film, Salle salle,  LocalDate dateSeance, LocalTime heure, int placesDispo) {
+        this(film, salle, dateSeance, heure, placesDispo, VersionLangue.VF);
+    }
+
+    // 3 bis. Insertion avec la version linguistique
+    public Seance(Film film, Salle salle, LocalDate dateSeance, LocalTime heure, int placesDispo,
+                  VersionLangue versionLangue) {
         this.film = film;
         this.salle = salle;
         this.dateSeance = dateSeance;
         this.heure = heure;
         this.placesDispo = placesDispo;
+        this.versionLangue = (versionLangue != null) ? versionLangue : VersionLangue.VF;
     }
 
     // Getters et Setters obligatoires
@@ -52,15 +69,27 @@ public class Seance {
     public int getPlacesDispo() { return placesDispo; }
     public void setPlacesDispo(int places) { this.placesDispo = places; }
 
+    public VersionLangue getVersionLangue() { return versionLangue; }
+    public void setVersionLangue(VersionLangue version) {
+        this.versionLangue = (version != null) ? version : VersionLangue.VF;
+    }
+
 
 // 4. Constructeur pour UPDATE (avec idSeance + idFilm)
 public Seance(int idSeance, Film film, Salle salle,  LocalDate dateSeance, LocalTime heure, int placesDispo) {
+    this(idSeance, film, salle, dateSeance, heure, placesDispo, VersionLangue.VF);
+}
+
+// 4 bis. UPDATE avec la version linguistique
+public Seance(int idSeance, Film film, Salle salle, LocalDate dateSeance, LocalTime heure,
+              int placesDispo, VersionLangue versionLangue) {
     this.idSeance = idSeance;
     this.film = film;
     this.salle = salle;
     this.dateSeance = dateSeance;
     this.heure = heure;
     this.placesDispo = placesDispo;
+    this.versionLangue = (versionLangue != null) ? versionLangue : VersionLangue.VF;
 }
 
 }

@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.main.cinetrack.enums.VersionLangue;
 import com.main.cinetrack.exception.DaoException;
 import com.main.cinetrack.model.Film;
 import com.main.cinetrack.model.Salle;
@@ -22,14 +23,15 @@ public class SeanceRepository implements ISeanceRepository {
 
     private final String SQL_FIND = "SELECT s.nom as nom_salle, s.capacite, s.equipment, f.titre as titre_film, " +
             "f.genre as genre_film, f.duree, f.note, f.synopsis, " +
-            "se.id, se.dateSeance, se.heure, se.placesDispo " +
+            "se.id, se.dateSeance, se.heure, se.placesDispo, se.versionLangue " +
             "FROM seances se " +
             "JOIN films f ON f.id = se.idFilm " +
             "JOIN salles s ON s.id = se.idSalle ";
 
     @Override
     public void ajouter(Seance seance) throws SQLException, ClassNotFoundException {
-        String sql = "INSERT INTO seances (idSalle,idFilm,dateSeance,heure,placesDispo) VALUES (?,?,?,?,?)";
+        String sql = "INSERT INTO seances (idSalle,idFilm,dateSeance,heure,placesDispo,versionLangue) " +
+                "VALUES (?,?,?,?,?,?)";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -39,6 +41,7 @@ public class SeanceRepository implements ISeanceRepository {
             stmt.setDate(3, Date.valueOf(seance.getDateSeance()));
             stmt.setTime(4, Time.valueOf(seance.getHeure())); // LocalTime -> Time
             stmt.setInt(5, seance.getPlacesDispo());
+            stmt.setString(6, seance.getVersionLangue().name());
 
             stmt.executeUpdate();
 
@@ -49,8 +52,8 @@ public class SeanceRepository implements ISeanceRepository {
 
     @Override
     public void modifier(Seance seance) {
-        String sql = "UPDATE seances SET idfilm = ?, idsalle = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
-                "WHERE id = ?";
+        String sql = "UPDATE seances SET idfilm = ?, idsalle = ?, dateSeance = ?, heure = ?, placesDispo = ?, " +
+                "versionLangue = ? WHERE id = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -60,7 +63,8 @@ public class SeanceRepository implements ISeanceRepository {
             stmt.setDate(3, Date.valueOf(seance.getDateSeance()));
             stmt.setTime(4, Time.valueOf(seance.getHeure()));
             stmt.setInt(5, seance.getPlacesDispo());
-            stmt.setInt(6, seance.getIdSeance());
+            stmt.setString(6, seance.getVersionLangue().name());
+            stmt.setInt(7, seance.getIdSeance());
 
             stmt.executeUpdate();
 
@@ -171,14 +175,16 @@ public class SeanceRepository implements ISeanceRepository {
         try {
             LocalDate date = rs.getObject("dateSeance", LocalDate.class);
             LocalTime heure = rs.getObject("heure", LocalTime.class);
+            VersionLangue version = VersionLangue.depuis(rs.getString("versionLangue"));
 
-            // Ordre du constructeur : (id, salle, film, date, heure, places)
+            // Ordre du constructeur : (id, salle, film, date, heure, places, version)
             return new Seance(rs.getInt("id"),
                     mapperSalle(rs),
                     mapperFilm(rs),
                     date,
                     heure,
-                    rs.getInt("placesDispo"));
+                    rs.getInt("placesDispo"),
+                    version);
         } catch (SQLException e) {
             throw new DaoException("Mapping invalide", e);
         }
