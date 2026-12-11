@@ -42,3 +42,5 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Copie de build commitee par erreur (contient des .class) ###
+bin/
